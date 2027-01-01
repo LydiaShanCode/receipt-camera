@@ -28,3 +28,9 @@ After connection, Print sends to the selected printer. The app does not automati
 - receipt.js draws the logo, dithered portrait, items and barcode.
 - fortunes.js matches themes in English locally and chooses a fortune and lucky numbers.
 - index.html and style.css define the glass controls and camera illustration.
+
+## Shared counter
+
+The home screen shows successful direct receipt transfers across devices since tracking began. Samples, failed transfers, downloads and system print dialogs are excluded. The printer cannot confirm paper output. Each completed image in a batch counts separately.
+
+The Vercel function at /api/prints sends only a shared counter key to Count API (countapi.mileshilliard.com). Preview and production use separate keys. This is a public, approximate counter, not an audited record. An outage may miss increments. The app never retries a transfer because of a counter failure. Local static servers without the function simply hide the count.

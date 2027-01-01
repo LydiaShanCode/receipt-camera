@@ -156,3 +156,5 @@ body:has(#error:not([hidden])) #replace,body:has(#error:not([hidden])) #upload{o
 #savedStatus:not(:empty){display:block;margin-top:10px;overflow-wrap:anywhere}
 #savedFallback{margin-top:4px}
 @media print{dialog::backdrop{display:none!important}}
+#start{position:relative;padding-bottom:max(46px,calc(34px + env(safe-area-inset-bottom)))}
+#printCount{position:absolute;right:max(20px,3vw);bottom:max(15px,env(safe-area-inset-bottom));color:#92959c;font:400 12px/16px ui-monospace,monospace;letter-spacing:-.025em}

@@ -104,6 +104,7 @@ async function savedRaster(file,mode){
         stage="send";
         await link.send(canvas);
         sent++;
+        printCounter.record();
       }
       status.textContent=sent===1?"Sent to printer":"Sent "+sent+" receipts";
     }catch(e){

@@ -235,7 +235,7 @@ function fallback(d){
  if(state.format==="mini")return savePNG(d,"mini");
  return systemPrint(d,"wide").catch(()=>warn("Print unavailable. Save PNG instead."));
 }
-async function directJob(d){
+async function directJob(d,countReceipt=true){
  if(busy)return;
  const mode=state.format;
  if(!printers.supported(mode))return fallback(d);
@@ -247,6 +247,7 @@ async function directJob(d){
      const out=rendered(d,mode);
      sending=true;
      await link.send(out);
+     if(countReceipt)printCounter.record();
      message="Sent to printer";
    }
  }catch(e){
@@ -268,7 +269,7 @@ function inspect(out){$("large").src=out.toDataURL();$("zoom").showModal();$("zo
 $("paper").onclick=()=>inspect(canvas);
 $("model").onclick=()=>inspect(rendered(demo(),state.format));
 $("setup").onclick=()=>{$("raw").hidden=state.format==="mini"||body.dataset.page!=="result";$("printer").showModal()};
-$("test").onclick=()=>{$("printer").close();directJob(demo())};
+$("test").onclick=()=>{$("printer").close();directJob(demo(),false)};
 $("raw").onclick=()=>{const d=body.dataset.page==="result"?userData():demo();downloadBlob(makeEscPos(rendered(d,"wide")),"lucky-27.bin");$("printer").close()};
 $("wide").onclick=()=>format("wide");$("mini").onclick=()=>format("mini");
 $("adjust").onclick=()=>$("controls").showModal();
@@ -295,7 +296,7 @@ function reset(){
  $("still").width=canvas.width=1;for(const key of ["large","printImage"])$(key).removeAttribute("src");
  page("start");
 }
-$("reset").onclick=()=>{state.seq++;reset()};
+$("reset").onclick=()=>{state.seq++;reset();printCounter.read()};
 document.querySelectorAll("dialog").forEach(d=>{
  d.querySelector(".close").onclick=()=>d.close();
  d.onclick=e=>{if(e.target===d&&e.clientX<d.getBoundingClientRect().left||e.target===d&&e.clientX>d.getBoundingClientRect().right)d.close()};
