@@ -51,3 +51,9 @@ Treat “deploy”, “push to main”, “save” and “ship it” as requests
 On first Vercel deployment, link the intended project with `npx vercel link --yes --project <repo-name>`. Verify the Git integration. For main, verify the production deployment or run `npx vercel deploy --prod --yes` when needed. For other branches use the preview URL from the commit checks. Include the relevant page path in the final URL.
 
 Keep specific AI model names out of code, comments, documentation and rules.
+
+## Receipt Camera
+
+- This is a static app. No install or build is needed. Run `python3 -m http.server 8080` and open localhost for development.
+- Run `node scripts/check-select.mjs` and `node --check` on each root JavaScript file. The glass interface uses local `style.css`.
+- Deploy the repository root from `main` through Vercel to `receipt-camera.lydiashan.com`. Prioritize GitHub and Vercel and share the direct preview URL. Only create ChatGPT artifacts or hosted Sites when explicitly requested.
