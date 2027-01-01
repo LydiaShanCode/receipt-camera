@@ -4,6 +4,12 @@ A New Year's photo booth with a private, in-browser camera and thermal receipt. 
 
 The camera captures video frames only. Guests can also import a photo. Fill one or more resolutions and capture or tap Make receipt. Start over clears the current guest. The illustration uses a fictional generated sample photo.
 
+## Reprint saved receipts
+
+Choose **Print saved receipt** on the home screen, select the printer, then choose one or more PNG or JPEG files. Use the arrows to review each image. Print all sends the files in preview order through USB or Bluetooth. System print and Save for Cabaro handle the displayed image individually. Interrupted transfers require checking the paper before retrying.
+
+Images stay in the browser. Each entire image is fitted to the print width without adding a header, fortune or barcode. Crop any unwanted screenshot borders before importing.
+
 ## Printing
 
 Open the HTTPS site in desktop Chrome. Select one printer at a time under Printer. Keep the tab open and in front while sending. The model preference persists across visits. Device connections last only in the current tab.

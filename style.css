@@ -148,3 +148,11 @@ body:has(#error:not([hidden])) #replace,body:has(#error:not([hidden])) #upload{o
 }
 #entry{scrollbar-width:none}
 #entry::-webkit-scrollbar{display:none}
+.launchGroup{display:grid;justify-items:center;gap:10px}
+#openSaved{font-size:15px;color:#414b60}
+#savedPaper{background:#dfe4eb;border-radius:16px;max-height:34dvh;overflow:auto;padding:12px}
+#savedPaper canvas{display:block;width:85%;margin:auto}
+#savedNav,#savedStatus{font-size:14px;text-align:center}
+#savedStatus:not(:empty){display:block;margin-top:10px;overflow-wrap:anywhere}
+#savedFallback{margin-top:4px}
+@media print{dialog::backdrop{display:none!important}}

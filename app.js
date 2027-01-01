@@ -80,6 +80,9 @@ function archiveReceipt(){
 async function savePNG(data,format,isSample=false){
   if(!data)return;
   const out=rendered(data,format);
+  return saveCanvasPNG(out,format,isSample);
+}
+async function saveCanvasPNG(out,format,isSample=false){
   const blob=await new Promise(resolve=>out.toBlob(resolve,"image/png"));
   if(!blob){warn("PNG unavailable");return;}
   const filename=(isSample?"sample-":"")+"receipt-2027-"+format+".png";
@@ -93,7 +96,10 @@ async function savePNG(data,format,isSample=false){
   downloadBlob(blob,filename);
 }
 async function systemPrint(data,format){
-  const out=rendered(data,format),profile=presets[format], img=$("printImage");
+  return printCanvas(rendered(data,format),format);
+}
+async function printCanvas(out,format){
+  const profile=presets[format], img=$("printImage");
   img.src=out.toDataURL("image/png");await img.decode();
   const mm=Math.ceil(out.height*profile.printableMM/profile.dots);
   $("printSize").textContent="@page{size:"+profile.paperMM+"mm "+(mm+5)+"mm;margin:0} @media print{#printOnly{width:"+profile.paperMM+"mm}#printOnly img{width:"+profile.printableMM+"mm}}";
