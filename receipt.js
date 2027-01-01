@@ -53,8 +53,9 @@ function columnsWrap(text, limit) {
 // One stippled layer, not a gray image sent to a black-only printer.
 // The upper and lower bands leave headroom for a second pass of black type.
 let imageCache;
-function photoBitmap(photo, w, h, {brightness, tone, crop}, topBand=60, lowBand=106, mode="market") {
-  const key = [w,h,brightness,tone,crop,topBand,lowBand,mode].join("|");
+function photoBitmap(photo, w, h, {brightness, tone, crop, seq}, topBand=60, lowBand=106, mode="market") {
+  const frame=sheepFrame(seq);
+  const key = [frame,w,h,brightness,tone,crop,topBand,lowBand,mode].join("|");
   if(imageCache?.source === photo && imageCache.key === key) return imageCache.out;
   const out=newCanvas(w,h), c=out.getContext("2d",{willReadFrequently:true});
   c.fillStyle="white";c.fillRect(0,0,w,h);
@@ -80,6 +81,7 @@ function photoBitmap(photo, w, h, {brightness, tone, crop}, topBand=60, lowBand=
       gray[k]=255-(255-Math.min(255,Math.max(7,base)))*density;
     }
   }
+  overprintSheep(gray,w,h,frame);
   // Serpentine error diffusion gives both faces the same texture.
   for(let y=0;y<h;y++) {
     const dir=y%2?-1:1;
@@ -212,7 +214,7 @@ function renderReceipt(target, data, format) {
     const bitmap=photoBitmap(data.photo,pw,ph,data,topBand,lowBand);
     draw.push(c=>c.drawImage(bitmap,margin,heroY));
   }
-  // Only the fortune crosses the photo. Keep a band open at eye level.
+  // Print the fortune at full density over the finished portrait.
   y=heroY+(wide?12:9);
   mid("*** 2027 FORTUNE ***",{...fine,bold:true});
   y+=pitch+3;
