@@ -67,6 +67,16 @@ function downloadBlob(blob,name){
   const a=document.createElement("a");const url=URL.createObjectURL(blob);
   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
+// Archive the exact completed receipt, not a fresh rendering or a share sheet.
+function archiveReceipt(){
+  try{
+    const stamp=new Date().toISOString().replace(/[:.]/g,"-");
+    const a=document.createElement("a");
+    a.href=canvas.toDataURL("image/png");
+    a.download="receipt-2027-"+state.seq+"-"+state.format+"-"+stamp+".png";
+    document.body.append(a);a.click();a.remove();
+  }catch{warn("Auto-download unavailable. Use Save PNG.");}
+}
 async function savePNG(data,format,isSample=false){
   if(!data)return;
   const out=rendered(data,format);
@@ -190,9 +200,10 @@ function valid(){
  if(userData().intentions.length)return true;
  editor(true);$("first").setAttribute("aria-invalid","true");$("first").focus();return false;
 }
-function finish(){
+function finish({archive=true}={}){
  if(!valid())return;
  stop();page("result");draw();$("paperArea").scrollTop=0;
+ if(archive)archiveReceipt();
 }
 function format(mode){
  try{localStorage.setItem("lucky27-printer",mode)}catch{}
@@ -265,12 +276,12 @@ $("write").onclick=$("revise").onclick=()=>editor(true);
 $("create").onclick=finish;
 form.onsubmit=e=>{e.preventDefault();if(!valid())return;if(state.photo&&!state.stream)finish();else editor(false)};
 $("addIntention").onclick=()=>addIntention()?.focus();
-$("shuffle").onclick=()=>{state.variation++;draw()};
+$("shuffle").onclick=()=>{state.variation++;draw();archiveReceipt()};
 $("print").onclick=()=>directJob(userData());$("save").onclick=()=>savePNG(userData(),state.format);
 for(const key of ["brightness","crop"])$(key).oninput=e=>{state[key]=+e.target.value;draw()};
 function tone(key){state.tone=key;for(const k of ["dither","threshold"])$(k).setAttribute("aria-pressed",key===k)}
 for(const key of ["dither","threshold"])$(key).onclick=()=>{tone(key);draw()};
-$("back").onclick=()=>{stop();if(state.photo&&userData().intentions.length)finish();else page("start")};
+$("back").onclick=()=>{stop();if(state.photo&&userData().intentions.length)finish({archive:false});else page("start")};
 function reset(){
  stop();form.reset();$("intentions").replaceChildren();for(let i=0;i<3;i++)addIntention();
  state.time=state.photo=imageCache=null;state.variation=0;state.brightness=5;state.crop=50;tone("dither");
