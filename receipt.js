@@ -122,6 +122,46 @@ function drawMark(c,x,y,width,height) {
   c.restore();
 }
 
+// Playful effort estimates in cents. Prices depend only on the resolution,
+// so changing the photo, printer, item order or fortune cannot change them.
+function resolutionCents(text) {
+  const goal = text.normalize("NFKC").toLowerCase().trim().replace(/\s+/g," ");
+  let effort = 2;
+  if (/\b(drink|water|floss|stretch|tidy|smile|call|text|walk|journal|read|meditate|make my bed|take a break)\b/.test(goal)) effort = 0;
+  if (/\b(exercise|gym|work out|run|cook|host|save|volunteer|dinners?|travel|hike|practice|train|workout)\b/.test(goal)) effort = 3;
+  if (/\b(learn|study|master|build|publish|quit|break a habit|new job|promotion|pay off|move to|certification)\b/.test(goal)) effort = 5;
+  if (/\bhalf[- ]marathon\b/.test(goal)) effort = 7;
+  if (/\b(ultramarathon|triathlon|ironman|phd|degree|graduate|fluent|fluency|change careers?|switch careers?|get married|debt[- ]free|move (abroad|overseas|to another country)|(?:launch|start|grow|build|open)\b.*\b(?:business|company|startup|restaurant)|(?:buy|own)\b.*\b(?:home|house|apartment)|(?:write|publish|finish)\b.*\b(?:book|novel|album))\b/.test(goal)
+      || /\bmarathon\b/.test(goal.replace(/half[- ]marathon/g,""))) effort = 8;
+
+  // A bigger target within the same activity should cost more. Ignore years
+  // and unrelated numbers by matching only quantities with an explicit unit.
+  const quantity = goal.replace(/(\d),(?=\d{3}\b)/g,"$1");
+  let scope = 0;
+  for (const [,digits,unit] of quantity.matchAll(/\b(\d+(?:\.\d+)?)\s*(km|k|miles?|books?|pages?|hours?|minutes?|mins?|days?|times|countries|projects?|classes|songs?|workouts?|weeks?|months?)\b/g)) {
+    const n = Number(digits);
+    const size = /^(minutes?|mins?)$/.test(unit) ? n/10 : unit.startsWith("hour") ? n*6 : n;
+    scope = Math.max(scope, size>=50 ? 5 : size>=20 ? 4 : size>=10 ? 3 : size>=5 ? 2 : size>=2 ? 1 : 0);
+  }
+  const money = quantity.match(/(?:\$|\b(?:save|earn|invest|pay off)\s+)\s*(\d+(?:\.\d+)?)\s*(k|m)?\b/);
+  if (money) {
+    const dollars = Number(money[1]) * (money[2]==="k"?1000:money[2]==="m"?1000000:1);
+    scope = Math.max(scope, dollars>=100000 ? 6 : dollars>=10000 ? 4 : dollars>=1000 ? 2 : dollars>=100 ? 1 : 0);
+  }
+  const frequency = /\b(daily|every ?day|each day|a day|per day|every (morning|night)|nightly)\b/.test(goal) ? 3
+    : /\b(weekly|every week|each week|a week|per week)\b/.test(goal) ? 2
+    : /\b(monthly|every month|each month|a month|per month)\b/.test(goal) ? 1 : 0;
+  const tiers = [199,349,499,799,1099,1499,1999,2499,3499,4499,5499,6499,7999,9499];
+  return tiers[Math.min(tiers.length-1, effort+scope+frequency)];
+}
+
+function priceResolutions(rows) {
+  const items = rows.map(resolutionCents);
+  const subtotal = items.reduce((sum,cents)=>sum+cents,0);
+  return {items, subtotal, total:subtotal};
+}
+const moneyText = cents => Math.floor(cents/100)+"."+two(cents%100);
+
 function renderReceipt(target, data, format) {
   const {dots:w,cell,cols,pitch} = presets[format];
   const wide=format==="wide", margin=(w-cols*cell)/2, right=w-margin;
@@ -192,23 +232,24 @@ function renderReceipt(target, data, format) {
   details("CUSTOMER",name);
   if(data.word) details(wide?"WORD FOR 2027":"2027 WORD",data.word);
   rule(22);
+  const prices=priceResolutions(rows);
   const leadCols=wide?5:4, itemX=margin+leadCols*cell;
   const itemWidth=cols-leadCols-(wide?7:6);
   type("QTY",margin,y,fine);
   type("2027 RESOLUTIONS",itemX,y,{...fine,bold:true});
   type("AMT",right,y,{...fine,align:"right"}); y+=pitch+5;
-  rows.forEach(text=>{
+  rows.forEach((text,index)=>{
     const parts=columnsWrap(text.toUpperCase(),itemWidth);
     type("1",margin+cell,y,{stroke:.7});
-    type("0.00",right,y,{align:"right",stroke:.7});
+    type(moneyText(prices.items[index]),right,y,{align:"right",stroke:.7});
     for(const line of parts){type(line,itemX,y,{bold:true,stroke:.25});y+=pitch+2;}
     y+=3;
   });
   rule(21);
-  pair("SUBTOTAL ("+rows.length+(rows.length===1?" ITEM)":" ITEMS)"),"0.00");
+  pair("SUBTOTAL ("+rows.length+(rows.length===1?" ITEM)":" ITEMS)"),moneyText(prices.subtotal));
   y+=pitch;
   pair("TAX","0.00"); y+=pitch+6;
-  pair("TOTAL","$0.00",{bold:true,step:wide?21:18,scale:1.54,stroke:.75}); y+=Math.round(pitch*1.55)+8;
+  pair("TOTAL","$"+moneyText(prices.total),{bold:true,step:wide?21:18,scale:1.54,stroke:.75}); y+=Math.round(pitch*1.55)+8;
   rule(15);y+=12;
   const barcodeY=y, height=wide?75:58;
   draw.push(c=>drawBarcode(c,ticket.barcode,w,barcodeY,wide?4:2,height));
@@ -223,5 +264,5 @@ function renderReceipt(target, data, format) {
   const image=ctx.getImageData(0,0,w,y),d=image.data;
   for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=d[i]<148?0:255;}
   ctx.putImageData(image,0,0);
-  return {portraitStart:heroY,portraitEnd:heroY+ph,barcode:ticket.barcode,amount:rows.length};
+  return {portraitStart:heroY,portraitEnd:heroY+ph,barcode:ticket.barcode,amount:rows.length,prices};
 }

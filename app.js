@@ -181,9 +181,10 @@ $("file").onchange=async e=>{
  catch{warn("Try a JPG or PNG.")}finally{URL.revokeObjectURL(url)}
 };
 function draw(){
- const data=userData();renderReceipt(canvas,data,state.format);
+ const data=userData();
+ const {prices}=renderReceipt(canvas,data,state.format);
  $("paper").style.setProperty("--size",Math.max(220,($("paperArea").clientHeight-32)*canvas.width/canvas.height/.92)+"px");
- canvas.setAttribute("aria-label","Word for 2027 "+data.word+". "+data.fortune.lead+" "+data.fortune.body+" "+data.intentions.join(". "));
+ canvas.setAttribute("aria-label","Word for 2027 "+data.word+". "+data.fortune.lead+" "+data.fortune.body+" "+data.intentions.map((text,i)=>text+" $"+moneyText(prices.items[i])).join(". ")+". Total $"+moneyText(prices.total));
 }
 function valid(){
  if(userData().intentions.length)return true;
