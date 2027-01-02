@@ -158,3 +158,14 @@ body:has(#error:not([hidden])) #replace,body:has(#error:not([hidden])) #upload{o
 @media print{dialog::backdrop{display:none!important}}
 #start{position:relative;padding-bottom:max(46px,calc(34px + env(safe-area-inset-bottom)))}
 #printCount{position:absolute;right:max(20px,3vw);bottom:max(15px,env(safe-area-inset-bottom));color:#92959c;font:400 12px/16px ui-monospace,monospace;letter-spacing:-.025em}
+#popular{position:absolute;left:max(10px,calc(3vw - 10px));bottom:max(1px,calc(env(safe-area-inset-bottom) - 14px));min-height:44px;padding:0 10px;color:#606878;font-size:13px}
+.sharing{display:flex;align-items:center;gap:8px;min-height:36px;font-size:13px;font-weight:450;cursor:pointer}
+#entry .sharing input{width:17px;height:17px;flex:none;padding:0;margin:0}
+#trends h2{font-size:20px;letter-spacing:-.04em;margin:0}
+#trends p,#trendStatus{font-size:14px;line-height:1.45;color:#465064}
+#trends p{margin:6px 0 18px}
+#ranking{padding:0;margin:0}
+#ranking li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;font-size:14px;border-radius:12px;margin-bottom:6px;background:linear-gradient(to right,#095dcc20 var(--share),#ffffff70 var(--share))}
+#ranking strong{font-variant-numeric:tabular-nums}
+#refreshTrends{color:var(--blue);background:#ffffff85}
+@media(max-width:350px){#printCount{right:10px;font-size:10px}#popular{left:2px;font-size:12px}}

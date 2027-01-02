@@ -34,3 +34,9 @@ After connection, Print sends to the selected printer. The app does not automati
 The home screen shows successful direct receipt transfers across devices since tracking began. Samples, failed transfers, downloads and system print dialogs are excluded. The printer cannot confirm paper output. Each completed image in a batch counts separately.
 
 The Vercel function at /api/prints sends only a shared counter key to Count API (countapi.mileshilliard.com). Preview and production use separate keys. This is a public, approximate counter, not an audited record. An outage may miss increments. The app never retries a transfer because of a counter failure. Local static servers without the function simply hide the count.
+
+## Top resolutions
+
+Open **Top resolutions** or visit /#popular to see the most frequent topics on opted-in receipts across devices. Each topic counts once per completed receipt, even if multiple lines match. The first opted-in submission is final. Edits, fortune shuffles and reprints do not add votes. Start over clears consent.
+
+Matching runs locally against English keywords in topics.js. Only recognized topic IDs go to /api/topics. The function increments a separate public Count API key for each topic. No guest text, names or images are sent. Unmatched topics and older receipts are absent. Counts are approximate and can be affected by outages or manual requests. Rankings can be cached for 30 seconds.

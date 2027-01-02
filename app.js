@@ -209,7 +209,7 @@ function valid(){
 function finish({archive=true}={}){
  if(!valid())return;
  stop();page("result");draw();$("paperArea").scrollTop=0;
- if(archive)archiveReceipt();
+ if(archive){archiveReceipt();trends.record(userData().intentions)}
 }
 function format(mode){
  try{localStorage.setItem("lucky27-printer",mode)}catch{}
@@ -290,7 +290,7 @@ function tone(key){state.tone=key;for(const k of ["dither","threshold"])$(k).set
 for(const key of ["dither","threshold"])$(key).onclick=()=>{tone(key);draw()};
 $("back").onclick=()=>{stop();if(state.photo&&userData().intentions.length)finish({archive:false});else page("start")};
 function reset(){
- stop();form.reset();$("intentions").replaceChildren();for(let i=0;i<3;i++)addIntention();
+ stop();form.reset();trends.reset();$("intentions").replaceChildren();for(let i=0;i<3;i++)addIntention();
  state.time=state.photo=imageCache=null;state.variation=0;state.brightness=5;state.crop=50;tone("dither");
  $("brightness").value=5;$("crop").value=50;
  $("still").width=canvas.width=1;for(const key of ["large","printImage"])$(key).removeAttribute("src");
