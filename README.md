@@ -37,6 +37,6 @@ The Vercel function at /api/prints sends only a shared counter key to Count API 
 
 ## Top resolutions
 
-Open **Top resolutions** or visit /#popular to see the most frequent topics on opted-in receipts across devices. Each topic counts once per completed receipt, even if multiple lines match. The first opted-in submission is final. Edits, fortune shuffles and reprints do not add votes. Start over clears consent.
+Open **Top resolutions** or visit /#popular to see the most frequent topics on shared receipts across devices. Each topic counts once per completed receipt, even if multiple lines match. Topic sharing is on by default. Guests can uncheck it before making a receipt. The first shared submission is final. Edits, fortune shuffles and reprints do not add votes. Start over restores the default for the next guest.
 
 Matching runs locally against English keywords in topics.js. Only recognized topic IDs go to /api/topics. The function increments a separate public Count API key for each topic. No guest text, names or images are sent. Unmatched topics and older receipts are absent. Counts are approximate and can be affected by outages or manual requests. Rankings can be cached for 30 seconds.

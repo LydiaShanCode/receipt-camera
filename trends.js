@@ -10,18 +10,18 @@ const trends=(()=>{
     // Count the first completed version only, even if the fortune or photo changes.
     submitted=true;
     share.disabled=true;
-    fetch("/api/topics",{method:"POST",headers:{"Content-Type":"application/json","X-Lucky-Topics":"1"},
+    fetch("/api/topics",{method:"POST",credentials:"omit",headers:{"Content-Type":"application/json","X-Lucky-Topics":"1"},
       body:JSON.stringify({topics}),keepalive:true}).catch(()=>{});
   }
   function reset(){
-    submitted=false;share.disabled=false;share.checked=false;
+    submitted=false;share.disabled=false;share.checked=share.defaultChecked;
   }
   async function load(){
     const current=++request;
     note.textContent="Loading…";
     list.replaceChildren();
     try{
-      const response=await fetch("/api/topics");
+      const response=await fetch("/api/topics",{credentials:"omit"});
       if(!response.ok)throw Error();
       const {counts,partial}=await response.json();
       if(current!==request)return;
