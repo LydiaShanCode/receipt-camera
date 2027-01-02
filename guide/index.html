@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How I built a receipt photo booth · Lucky 27</title>
+<meta name="description" content="Lydia Shan’s guide to building Lucky 27, a browser photo booth that prints New Year’s resolutions on receipt paper or stickers.">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/guide/guide.css">
+</head>
+<body>
+<nav aria-label="Guide navigation">
+<a href="/" aria-label="Lucky 27 home"><canvas id="brand" width="610" height="112">Lucky 27</canvas></a>
+<a class="glass pill" href="https://github.com/LydiaShanCode/receipt-camera">View on GitHub <span aria-hidden="true">↗</span></a>
+</nav>
+<main>
+<div class="intro">
+<div class="byline">BUILD GUIDE &nbsp; / &nbsp; LYDIA SHAN</div>
+<h1>How I built a<br><em>receipt photo booth</em></h1>
+<p>For New Year’s Eve, I wanted my friends to leave with a photo and a record of what they’d promised themselves. So I made a little store called Lucky 27. The resolutions are the line items. The bigger the promise, the higher the price.</p>
+<div class="actions"><a class="primary pill" href="/">Try the booth</a><a href="#build">Build your own ↓</a></div>
+</div>
+<aside aria-label="Interactive receipt example">
+<div class="paper"><canvas id="receipt" width="576" height="1400" role="img" aria-label="Example receipt with a portrait, fortune, resolutions and total"></canvas></div>
+<div class="glass switch" role="group" aria-label="Preview printer width">
+<button id="wide" aria-pressed="true">80 mm</button><button id="mini" aria-pressed="false">57 mm</button>
+</div>
+</aside>
+<article>
+<section id="build">
+<h2>Start with the paper</h2>
+<p>I had two printers on hand. The Rongta RP326 prints a wide receipt and cuts it for you. The Cabaro Mini prints a narrower strip on sticker paper. I like the second one for a party because everyone can stick their photos together into a collage.</p>
+<p>To try the build, you’ll need a laptop with a camera or a photo to upload. I use desktop Chrome for direct printing. You can run the whole photo booth and save a PNG before you buy any hardware.</p>
+<h3>Run it locally</h3>
+<p>With Git and Python 3 installed, open Terminal and run these three lines. The camera and receipt renderer use plain HTML, CSS and JavaScript, so there’s no build step.</p>
+<pre><code>git clone https://github.com/LydiaShanCode/receipt-camera.git
+cd receipt-camera
+python3 -m http.server 8080</code></pre>
+<p>Visit <a href="http://localhost:8080/">localhost:8080</a> on the same computer. Choose <b>Upload photo</b>, add a resolution and select <b>Make receipt</b>. The shared counters need the server functions described below.</p>
+</section>
+<section>
+<h2>Turn the camera around</h2>
+<p>I built the booth with Codex and iterated from screenshots. In an early version, the form covered most of the camera feed. I moved it below the viewfinder, put the shutter in the middle and made it red so a guest could spot it without instructions.</p>
+<p>I drew the silver camera in CSS. The lens is a stack of circular gradients. When you turn it on, the front rotates away and the back becomes a viewfinder. I kept it the same width as the form so the two pieces feel like one object.</p>
+<p>The browser asks for video only. I display the same stream twice, once inside the viewfinder and once blurred behind the glass controls. The red shutter copies one frame to a canvas, mirrors it for a selfie, then stops the camera. An uploaded photo joins the same process here.</p>
+<p class="sources"><a href="https://github.com/LydiaShanCode/receipt-camera/blob/main/style.css">Camera styling ↗</a> <a href="https://github.com/LydiaShanCode/receipt-camera/blob/main/app.js">Capture code ↗</a></p>
+</section>
+<section>
+<h2>Make a face out of dots</h2>
+<p>The printer can either heat a dot or leave it blank. My first choice was where to put the black dots. A hard cutoff makes a graphic silhouette, but it can turn a face in shadow into a single dark patch.</p>
+<figure>
+<div class="comparison">
+<div><img src="/sample.webp" alt="Two friends smiling in the sample portrait"><span>Original</span></div>
+<div><canvas id="hard" role="img" aria-label="High contrast portrait"></canvas><span>High contrast</span></div>
+<div><canvas id="soft" role="img" aria-label="Portrait with dithered shadows"></canvas><span>Soft dots</span></div>
+</div>
+</figure>
+<p>For <b>Soft dots</b>, I convert the portrait to grayscale. When a gray pixel becomes black or white, I spread the difference to nearby pixels. This is called error diffusion. From a little distance, the pattern reads as shading.</p>
+<p>I lighten the top and bottom of the photo before drawing the fortune over it. That leaves the eyes clear. The resolutions get their own space below, where you can still read every word on a small sticker.</p>
+</section>
+<section>
+<h2>Put a price on a promise</h2>
+<p>I wanted the receipt to feel like a real transaction. Each resolution gets an effort score. A larger target or a more frequent commitment moves it up a price tier. Try changing the distance below. The price comes from the same function that runs at the booth.</p>
+<div class="priceDemo">
+<label for="distance">Run <output id="distanceLabel">5</output> km</label><output id="cost" aria-live="polite"></output>
+<input id="distance" type="range" min="1" max="50" value="5" aria-label="Running distance in kilometers">
+</div>
+<p>A 5 km run starts at $14.99. Moving the slider to 10 km bumps it to $19.99. No one pays anything. I add the prices in whole cents and format the total at the end. The date, register and receipt number also become the barcode, so it’s different for each guest in a session.</p>
+<p>The fortune comes from a deck I wrote into the app. It looks for themes in your goals, then picks a matching message, a word for 2027 and lucky numbers. For example, photography and hosting dinners can bring up “Your table will grow by one.” Shuffling changes the message while keeping the prices fixed.</p>
+<p class="sources"><a href="https://github.com/LydiaShanCode/receipt-camera/blob/main/receipt.js">Receipt renderer ↗</a> <a href="https://github.com/LydiaShanCode/receipt-camera/blob/main/fortunes.js">Fortune deck ↗</a></p>
+</section>
+<section id="printing">
+<h2>Get it onto paper</h2>
+<p>I draw the entire receipt at the width of the printer’s heating elements. That keeps the photo, type and barcode together as one image. Each group of eight dots fits into one byte.</p>
+<h3>Rongta RP326 · USB</h3>
+<ol>
+<li>Load 80 mm receipt paper, plug the printer into your laptop with a USB data cable and power it on.</li>
+<li>In Lucky 27, open <b>Printer</b>, select <b>Rongta RP326</b>, then <b>Connect USB</b>. Choose the printer in Chrome.</li>
+<li>Choose <b>Print sample</b>. The app sends the 576-dot image in strips of 32 rows using ESC/POS, then feeds and cuts the paper.</li>
+</ol>
+<p>If Chrome can’t claim the printer, try <b>System print</b> with the installed driver. Select the 80 mm roll, 100% scale, no margins and no browser headers or footers.</p>
+<h3>Cabaro Mini · Bluetooth</h3>
+<ol>
+<li>Load the sticker roll and turn on the printer. Disconnect it from any phone app that’s using it.</li>
+<li>Open <b>Printer → Cabaro Mini → Connect Bluetooth</b>. The surprise for me was the name. My printer showed up as <b>PD01</b>. That’s the device the chooser looks for.</li>
+<li>Pair it and choose <b>Print sample</b>. Keep the tab in front. The app sends each 384-dot row in small Bluetooth packets and waits when the printer asks it to pause.</li>
+</ol>
+<p>Direct printing targets the PD01’s particular Bluetooth protocol. Other mini printers can look identical and speak a different one. If yours doesn’t appear, or you’re using an iPhone, use <b>Save for Cabaro</b> to take the image into the printer’s app.</p>
+<p class="sources"><a href="https://github.com/LydiaShanCode/receipt-camera/blob/main/printers.js">USB and Bluetooth code ↗</a></p>
+</section>
+<section>
+<h2>Run the booth with friends</h2>
+<p>I’d print one sample before anyone arrives. Have each guest enter up to eight resolutions, take a photo, check the preview and tap <b>Print</b>. Choose <b>Start over</b> between guests. If a transfer stops, check the paper before retrying.</p>
+<p>Lucky 27 automatically downloads a PNG when a receipt is made or the fortune is shuffled. On a shared laptop, tell guests about those copies and clear the Downloads folder after the event if you don’t need them. You can also use <b>Print saved receipt</b> to reprint several images in order.</p>
+<h3>What gets counted</h3>
+<p>The small number in the corner counts completed direct transfers, including reprints. It can’t tell if the paper jammed. <a href="/#popular">Top resolutions</a> counts something different. A topic gets one vote per shared receipt, even if three goals mention it.</p>
+<p>Topic sharing starts on. Guests can uncheck it before making their receipt. The browser matches English keywords locally and sends only matching topic IDs. Names, photos and the original wording stay on the device.</p>
+</section>
+<section>
+<h2>Make your own version</h2>
+<p>Fork the <a href="https://github.com/LydiaShanCode/receipt-camera">GitHub repository</a>. I’d start with one new fortune in <code>fortunes.js</code>. Pick two themes your friends care about and write a line that connects them. Then try a goal for each theme in the booth.</p>
+<p>Before publishing, replace the counter keys in <code>api/prints.js</code> and the prefixes in <code>api/topics.js</code> with unique values for your project. That keeps your votes and print totals separate from mine. The functions use public Count API counters, so keep personal information out of those keys.</p>
+<p>Import your fork into Vercel as a new project. Use the repository root, the Other framework preset and no build command. Open the HTTPS deployment, allow camera access and test the printer again on that domain.</p>
+<div class="actions"><a class="primary pill" href="https://github.com/LydiaShanCode/receipt-camera">View on GitHub ↗</a><a href="/">Back to Lucky 27</a></div>
+</section>
+</article>
+</main>
+<script src="/fortunes.js"></script><script src="/receipt.js"></script><script src="/guide/guide.js"></script>
+</body></html>

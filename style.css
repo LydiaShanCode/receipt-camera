@@ -169,3 +169,8 @@ body:has(#error:not([hidden])) #replace,body:has(#error:not([hidden])) #upload{o
 #ranking strong{font-variant-numeric:tabular-nums}
 #refreshTrends{color:var(--blue);background:#ffffff85}
 @media(max-width:350px){#printCount{right:10px;font-size:10px}#popular{left:2px;font-size:12px}}
+.guideLink{margin-left:auto;margin-right:18px;display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:#465064;text-decoration:none;letter-spacing:-.025em}
+.guideLink:hover{color:var(--blue);text-decoration:underline}
+body:not([data-page=start]) .guideLink{display:none}
+@media(max-width:410px){.guideLink{font-size:13px;margin-right:12px}}
+@media(max-width:365px){body[data-page=start] #brand{width:110px}body[data-page=start] #setup{padding-inline:12px;font-size:14px}}
