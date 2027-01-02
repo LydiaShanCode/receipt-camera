@@ -1,7 +1,5 @@
 # Lucky 27
 
-[Read the build guide](https://receipt-camera-eosin.vercel.app/guide/) for the camera, receipt renderer, printer setup and instructions for running a fork.
-
 A New Year's photo booth with a private, in-browser camera and thermal receipt. Serve the folder over HTTPS or localhost for camera access. No build step required.
 
 The camera captures video frames only. Guests can also import a photo. Fill one or more resolutions and capture or tap Make receipt. Start over clears the current guest. The illustration uses a fictional generated sample photo.
